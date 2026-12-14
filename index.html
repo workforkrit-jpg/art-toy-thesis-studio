@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Art Toy Thesis Studio</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#202035;background:#f5f4fa;--purple:#5637ce;--line:#e7e4f0}*{box-sizing:border-box}body{margin:0}header{background:#201738;color:white}header div,main{max-width:1150px;margin:auto;padding:22px 24px}header div{display:flex;align-items:center;justify-content:space-between;gap:16px}header strong{letter-spacing:.06em}button,select,input,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:inherit}button:hover{border-color:var(--purple)}.primary{background:var(--purple);color:white;border-color:var(--purple)}.hero{padding:30px 0 20px}h1{font-size:clamp(2rem,5vw,3.6rem);margin:0;letter-spacing:-.04em}p{line-height:1.6}h2{margin:0;font-size:1.35rem}.muted,small{color:#635e75}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px}.metric b{display:block;font-size:2rem;color:var(--purple)}progress{width:100%;height:12px;accent-color:var(--purple);margin-top:14px}.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;align-items:start}.bar,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar{margin-bottom:14px;flex-wrap:wrap}.row{width:100%;text-align:left;margin:7px 0;padding:12px}.row span:first-child{min-width:0}.row strong,.row small{display:block}.row small{margin-top:5px}.badge{padding:4px 9px;border-radius:20px;background:#efebff;color:#4829a4;white-space:nowrap;font-size:.88rem}.done{background:#dff7e9;color:#176143}.sent{background:#dff0ff;color:#154f7d}.late{color:#a22346}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid button{position:relative;padding:6px 1px;min-height:43px}.grid small{padding:5px 0}.grid .selected{outline:2px solid var(--purple);background:#eee8ff}.grid .today{font-weight:bold;color:var(--purple)}.grid em{display:block;color:var(--purple);font-size:11px;font-style:normal}.day{padding-top:14px}.day button{width:100%;text-align:left;margin-top:6px}dialog{width:min(570px,calc(100% - 28px));border:1px solid var(--line);border-radius:18px;padding:22px}dialog::backdrop{background:#21153699}form label{display:block;margin:12px 0}input,textarea,select{border:1px solid #d6d1e4;border-radius:8px;padding:8px;background:white;color:inherit}form input,form textarea,form select{width:100%;margin-top:4px}textarea{resize:vertical}footer{padding:18px 0;color:#635e75}#notice{min-height:1.4em}.formActions{display:flex;gap:8px;flex-wrap:wrap}.overdue{border-left:3px solid #a22346}@media(max-width:760px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header div,main{padding-inline:14px}.row{gap:6px}.badge{white-space:normal}}
+</style>
+<header><div><strong>ART TOY / THESIS STUDIO</strong><button id="report" class="primary">คัดลอกสรุปส่งให้ ChatGPT</button></div></header>
+<main><section class="hero"><h1>ติดตามงานออกแบบ</h1><p class="muted">ชุดอาร์ตทอยเพื่อการผ่อนคลายของวัยทำงานตอนต้น</p><b id="next"></b></section>
+<section class="metrics" id="metrics" aria-label="สรุปความคืบหน้า"></section><progress id="progress" aria-label="สัดส่วนงานที่เสร็จหรือส่งแล้ว" max="100"></progress>
+<div class="layout"><section class="panel"><div class="bar"><h2>รายการงาน</h2><button id="add" class="primary">+ เพิ่มงาน</button><select id="filter" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option></select></div><div id="list"></div></section>
+<section class="panel"><div class="bar"><h2>ปฏิทินกำหนดส่ง</h2><div><button id="prev" aria-label="เดือนก่อน">‹</button> <button id="now">วันนี้</button> <button id="nextMonth" aria-label="เดือนถัดไป">›</button></div></div><p><strong id="month"></strong></p><div class="grid" id="calendar"></div><div class="day" id="day"></div></section></div>
+<footer>วันกำหนดส่งตั้งต้นเป็นวันที่เสนอ แก้ไขได้ทุกงาน · ข้อมูลเก็บในเบราว์เซอร์นี้ <p id="notice" role="status"></p></footer></main>
+<dialog id="editor"><form id="form"><div class="bar"><h2 id="formTitle">รายละเอียดงาน</h2><button type="button" id="close" aria-label="ปิด">×</button></div>
+<label>ชื่องาน<input name="title" required maxlength="120"></label><label>สิ่งที่ต้องทำหรือส่ง<textarea name="detail" rows="3"></textarea></label>
+<div class="bar"><label>กำหนดส่ง<input type="date" name="due"></label><label>สถานะ<select name="status"></select></label></div>
+<label>ลิงก์ไฟล์หรือชิ้นงาน<input type="url" name="link" placeholder="https://..."></label><label>วันที่ส่งจริง<input type="date" name="sentAt"></label>
+<div class="formActions"><button class="primary">บันทึก</button><button type="button" id="copyTask">คัดลอกข้อความส่งงาน</button><button type="button" id="deleteTask">ลบงาน</button></div><p id="editorNotice" role="status"></p></form></dialog>
+<script>
+const seed=[
+['โครงร่างโจทย์และแนวทาง A–C','ทิศทาง SCAMPER และ QFD เบื้องต้นจากบทที่ 4','','done'],
+['Design Brief 1 หน้า','ระบุผู้ใช้ ฉากพักที่โต๊ะ อารมณ์ที่อยากสื่อ วิธีเล่น และประเด็นที่รอยืนยัน','2026-12-21','todo'],
+['Concept Sheet A · สัมผัส','วาดตัวละครผิวนุ่ม ฐาน จุดสัมผัส และท่าหยิบหรือลูบ','2027-01-07','todo'],
+['Concept Sheet B · ประกอบ','วาดชิ้นส่วน จุดต่อ และลำดับการประกอบ','2027-01-11','todo'],
+['Concept Sheet C · จัดวาง','วาดตัวละคร ฉากจิ๋ว และตัวอย่างการจัดฉากสองแบบ','2027-01-15','todo'],
+['ปรับบรีฟและภาพร่างจากข้อมูลที่ได้','อัปเดตรูปทรง สี ผิว การเล่น และเรื่องราวตามข้อมูลสัมภาษณ์ที่ได้รับ','2027-01-29','todo'],
+['ส่งภาพร่างให้ผู้ทรงคุณวุฒิ','รวมภาพร่างที่ปรับกับอาจารย์แล้วเพื่อประเมินโดยผู้ทรงคุณวุฒิ 3 ท่าน','2027-02-12','todo'],
+['เลือกแบบและบันทึกเหตุผล','สรุปข้อเสนอแนะ เลือกแบบที่จะพัฒนา และระบุส่วนที่ต้องแก้','2027-02-26','todo'],
+['โมเดลหยาบใน Blender','ขึ้นรูปตัวละคร ฐาน และชิ้นส่วน เทียบขนาดกับมือหรือโต๊ะ','2027-03-08','todo'],
+['พิมพ์ชิ้นทดสอบ','ลองข้อต่อหรือฐาน เช็กระยะเผื่อ ความมั่นคง ผิว และเสียง','2027-03-15','todo'],
+['ต้นแบบ Art Toy ทั้งชุด','ปรับแบบจากชิ้นทดสอบ พิมพ์ต้นแบบ และถ่ายภาพ','2027-03-24','todo'],
+['ส่งมอบต้นแบบและไฟล์ออกแบบ','รวมไฟล์ .blend ไฟล์พร้อมพิมพ์ ภาพหลายมุม วัสดุ ขนาด และวิธีใช้งาน','2027-03-31','todo']
+].map(([title,detail,due,status],id)=>({id:String(id),title,detail,due,status,link:'',sentAt:''}));
+const S={todo:'ยังไม่เริ่ม',active:'กำลังทำ',done:'เสร็จแล้ว',sent:'ส่งแล้ว'};
+const $=id=>document.getElementById(id);
+const key='art-toy-thesis-studio-v1';
+let tasks=seed;
+try{const saved=localStorage.getItem(key);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))tasks=parsed}}catch{}
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Bangkok'}).format(new Date());
+let selected=today,view=today.slice(0,7),editing=null;
+const dateLabel=iso=>iso?new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(iso+'T00:00:00Z')):'ยังไม่กำหนด';
+const sorted=()=>[...tasks].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+const complete=t=>t.status==='done'||t.status==='sent';
+function el(tag,label,cls){const n=document.createElement(tag);if(label!==undefined)n.textContent=label;if(cls)n.className=cls;return n}
+function save(){try{localStorage.setItem(key,JSON.stringify(tasks));$('notice').textContent='บันทึกแล้ว'}catch{$('notice').textContent='เบราว์เซอร์บันทึกข้อมูลไม่ได้ การเปลี่ยนแปลงอยู่ในหน้านี้ชั่วคราว'}render()}
+function render(){
+ const ordered=sorted();const open=ordered.find(t=>!complete(t)&&t.due);
+ $('next').textContent=open?(open.due<today?'งานค้าง · ':'งานถัดไป · ')+open.title+' · '+dateLabel(open.due):'ยังไม่มีงานเปิดที่มีกำหนดส่ง';
+ const stats=[['งานทั้งหมด',tasks.length],['กำลังทำ',tasks.filter(t=>t.status==='active').length],['เสร็จ รอส่ง',tasks.filter(t=>t.status==='done').length],['ส่งแล้ว',tasks.filter(t=>t.status==='sent').length]];
+ $('metrics').replaceChildren(...stats.map(([label,n])=>{const box=el('div',undefined,'metric');box.append(el('b',n),el('span',label));return box}));
+ $('progress').value=tasks.length?100*tasks.filter(complete).length/tasks.length:0;
+ const visible=ordered.filter(t=>!$('filter').value||t.status===$('filter').value);
+ $('list').replaceChildren(...visible.map(t=>{const late=t.due&&t.due<today&&!complete(t);const b=el('button',undefined,'row'+(late?' overdue':''));const label=el('span');label.append(el('strong',t.title),el('small',(late?'เลยกำหนด · ':'')+dateLabel(t.due)+(t.sentAt?' · ส่ง '+dateLabel(t.sentAt):''),late?'late':''));b.append(label,el('span',S[t.status],'badge '+t.status));b.onclick=()=>openTask(t);return b}));
+ if(!visible.length)$('list').append(el('p','ไม่มีงานในสถานะนี้','muted'));
+ renderCalendar();
+}
+function renderCalendar(){
+ const [y,m]=view.split('-').map(Number);const first=new Date(Date.UTC(y,m-1,1));const days=new Date(Date.UTC(y,m,0)).getUTCDate();
+ $('month').textContent=new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric',timeZone:'UTC'}).format(first);
+ const cells=['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'].map(d=>el('small',d));
+ for(let n=0;n<(first.getUTCDay()+6)%7;n++)cells.push(el('span'));
+ for(let d=1;d<=days;d++){const iso=view+'-'+String(d).padStart(2,'0');const count=tasks.filter(t=>t.due===iso).length;const b=el('button',d,(iso===selected?'selected ':'')+(iso===today?'today':''));b.setAttribute('aria-label',dateLabel(iso)+(count?' '+count+' งาน':''));b.setAttribute('aria-pressed',String(iso===selected));if(count)b.append(el('em',count+' งาน'));b.onclick=()=>{selected=iso;renderCalendar();$('calendar').querySelector('.selected')?.focus()};cells.push(b)}
+ $('calendar').replaceChildren(...cells);$('day').replaceChildren(el('strong',dateLabel(selected)));
+ const due=tasks.filter(t=>t.due===selected);
+ if(!due.length)$('day').append(el('p','ไม่มีงานกำหนดส่ง','muted'));
+ else for(const t of due){const b=el('button',t.title+' · '+S[t.status]);b.onclick=()=>openTask(t);$('day').append(b)}
+}
+function shift(delta){const [year,month]=view.split('-').map(Number);view=new Date(Date.UTC(year,month-1+delta,1)).toISOString().slice(0,7);selected=view+'-01';renderCalendar()}
+const f=$('form').elements;
+for(const [value,label] of Object.entries(S)){f.status.add(new Option(label,value));$('filter').add(new Option(label,value))}
+function openTask(t){editing=t?.id??null;const values=t??{title:'',detail:'',due:selected,status:'todo',link:'',sentAt:''};
+ for(const name of ['title','detail','due','status','link','sentAt'])f[name].value=values[name];$('editorNotice').textContent='';$('deleteTask').hidden=!t;$('formTitle').textContent=t?'รายละเอียดงาน':'เพิ่มงาน';$('editor').showModal()}
+function formData(){const data=Object.fromEntries(new FormData($('form')));data.title=data.title.trim();if(data.status==='sent'&&!data.sentAt)data.sentAt=today;if(data.status!=='sent')data.sentAt='';return data}
+function valid(){if(!f.title.value.trim()){f.title.setCustomValidity('ระบุชื่องาน');f.title.reportValidity();return false}return $('form').reportValidity()}
+f.title.oninput=()=>f.title.setCustomValidity('');
+f.status.onchange=()=>{if(f.status.value==='sent'&&!f.sentAt.value)f.sentAt.value=today;else if(f.status.value!=='sent')f.sentAt.value=''};
+$('form').onsubmit=e=>{e.preventDefault();if(!valid())return;const data=formData();const id=editing??globalThis.crypto?.randomUUID?.()??String(Date.now());if(editing===null)tasks.push({id,...data});else tasks=tasks.map(t=>t.id===id?{id,...data}:t);$('editor').close();save()};
+$('deleteTask').onclick=()=>{if(confirm('ลบงานนี้ออกจากรายการ?')){tasks=tasks.filter(t=>t.id!==editing);$('editor').close();save()}};
+$('filter').onchange=render;$('close').onclick=()=>$('editor').close();$('add').onclick=()=>openTask();$('prev').onclick=()=>shift(-1);$('nextMonth').onclick=()=>shift(1);$('now').onclick=()=>{selected=today;view=today.slice(0,7);renderCalendar()};
+function describe(t){return [t.title+' · '+S[t.status],'กำหนดส่ง '+dateLabel(t.due),t.sentAt?'ส่งจริง '+dateLabel(t.sentAt):'',t.detail,t.link].filter(Boolean).join('\n')}
+async function share(message,notice){try{await navigator.clipboard.writeText(message);notice.textContent='คัดลอกแล้ว วางในแชตนี้และแนบชิ้นงานได้เลย'}catch{const box=el('textarea');box.value=message;box.rows=5;box.setAttribute('aria-label','ข้อความสำหรับคัดลอก');notice.replaceChildren(el('span','เลือกและคัดลอกข้อความด้านล่าง'),box);box.focus();box.select()}}
+$('copyTask').onclick=()=>{if(valid())share('ขอให้ช่วยตรวจงาน Art Toy THESIS\n\n'+describe(formData()),$('editorNotice'))};
+$('report').onclick=()=>share('อัปเดตงาน Art Toy THESIS · '+dateLabel(today)+'\n\n'+sorted().map(describe).join('\n\n'),$('notice'));
+render();
+</script></html>
