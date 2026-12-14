@@ -2,10 +2,12 @@
 <html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Art Toy Thesis Studio</title>
 <style>
 :root{font:16px system-ui,sans-serif;color:#202035;background:#f5f4fa;--purple:#5637ce;--line:#e7e4f0}*{box-sizing:border-box}body{margin:0}header{background:#201738;color:white}header div,main{max-width:1150px;margin:auto;padding:22px 24px}header div{display:flex;align-items:center;justify-content:space-between;gap:16px}header strong{letter-spacing:.06em}button,select,input,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:inherit}button:hover{border-color:var(--purple)}.primary{background:var(--purple);color:white;border-color:var(--purple)}.hero{padding:30px 0 20px}h1{font-size:clamp(2rem,5vw,3.6rem);margin:0;letter-spacing:-.04em}p{line-height:1.6}h2{margin:0;font-size:1.35rem}.muted,small{color:#635e75}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px}.metric b{display:block;font-size:2rem;color:var(--purple)}progress{width:100%;height:12px;accent-color:var(--purple);margin-top:14px}.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px;align-items:start}.bar,.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar{margin-bottom:14px;flex-wrap:wrap}.row{width:100%;text-align:left;margin:7px 0;padding:12px}.row span:first-child{min-width:0}.row strong,.row small{display:block}.row small{margin-top:5px}.badge{padding:4px 9px;border-radius:20px;background:#efebff;color:#4829a4;white-space:nowrap;font-size:.88rem}.done{background:#dff7e9;color:#176143}.sent{background:#dff0ff;color:#154f7d}.late{color:#a22346}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid button{position:relative;padding:6px 1px;min-height:43px}.grid small{padding:5px 0}.grid .selected{outline:2px solid var(--purple);background:#eee8ff}.grid .today{font-weight:bold;color:var(--purple)}.grid em{display:block;color:var(--purple);font-size:11px;font-style:normal}.day{padding-top:14px}.day button{width:100%;text-align:left;margin-top:6px}dialog{width:min(570px,calc(100% - 28px));border:1px solid var(--line);border-radius:18px;padding:22px}dialog::backdrop{background:#21153699}form label{display:block;margin:12px 0}input,textarea,select{border:1px solid #d6d1e4;border-radius:8px;padding:8px;background:white;color:inherit}form input,form textarea,form select{width:100%;margin-top:4px}textarea{resize:vertical}footer{padding:18px 0;color:#635e75}#notice{min-height:1.4em}.formActions{display:flex;gap:8px;flex-wrap:wrap}.overdue{border-left:3px solid #a22346}@media(max-width:760px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}header div,main{padding-inline:14px}.row{gap:6px}.badge{white-space:normal}}
+
+.thesis{margin:4px 0 16px}.thesis-summary{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}.thesis-list{display:grid;gap:7px;margin-top:12px}.thesis-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.thesis-row p{margin:3px 0 0;font-size:.92rem}.thesis-row select{width:100%}@media(max-width:520px){.thesis-row{grid-template-columns:1fr}.thesis-row select{width:auto;justify-self:start}}
 </style>
 <header><div><strong>ART TOY / THESIS STUDIO</strong><button id="report" class="primary">คัดลอกสรุปส่งให้ ChatGPT</button></div></header>
 <main><section class="hero"><h1>ติดตามงานออกแบบ</h1><p class="muted">ชุดอาร์ตทอยเพื่อการผ่อนคลายของวัยทำงานตอนต้น</p><b id="next"></b></section>
-<section class="metrics" id="metrics" aria-label="สรุปความคืบหน้า"></section><progress id="progress" aria-label="สัดส่วนงานที่เสร็จหรือส่งแล้ว" max="100"></progress>
+<section class="panel thesis" aria-labelledby="thesis-title"><h2 id="thesis-title">ความคืบหน้ารูปเล่มวิจัย</h2><div class="thesis-summary"><strong id="chapter-summary" aria-live="polite"></strong><span class="badge">เป้าหมายตามแผนในรูปเล่ม · บทที่ 5</span></div><progress id="chapter-progress" max="5" aria-label="จำนวนบทที่เสร็จแล้ว"></progress><div id="chapter-list" class="thesis-list"></div><p id="chapter-notice" class="muted" role="status">สถานะตั้งต้นอ้างอิงจากรูปเล่มบทที่ 1–4 ฉบับที่ส่งมา</p></section><section class="metrics" id="metrics" aria-label="สรุปความคืบหน้า"></section><progress id="progress" aria-label="สัดส่วนงานที่เสร็จหรือส่งแล้ว" max="100"></progress>
 <div class="layout"><section class="panel"><div class="bar"><h2>รายการงาน</h2><button id="add" class="primary">+ เพิ่มงาน</button><select id="filter" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option></select></div><div id="list"></div></section>
 <section class="panel"><div class="bar"><h2>ปฏิทินกำหนดส่ง</h2><div><button id="prev" aria-label="เดือนก่อน">‹</button> <button id="now">วันนี้</button> <button id="nextMonth" aria-label="เดือนถัดไป">›</button></div></div><p><strong id="month"></strong></p><div class="grid" id="calendar"></div><div class="day" id="day"></div></section></div>
 <footer>วันกำหนดส่งตั้งต้นเป็นวันที่เสนอ แก้ไขได้ทุกงาน · ข้อมูลเก็บในเบราว์เซอร์นี้ <p id="notice" role="status"></p></footer></main>
@@ -78,6 +80,49 @@ $('filter').onchange=render;$('close').onclick=()=>$('editor').close();$('add').
 function describe(t){return [t.title+' · '+S[t.status],'กำหนดส่ง '+dateLabel(t.due),t.sentAt?'ส่งจริง '+dateLabel(t.sentAt):'',t.detail,t.link].filter(Boolean).join('\n')}
 async function share(message,notice){try{await navigator.clipboard.writeText(message);notice.textContent='คัดลอกแล้ว วางในแชตนี้และแนบชิ้นงานได้เลย'}catch{const box=el('textarea');box.value=message;box.rows=5;box.setAttribute('aria-label','ข้อความสำหรับคัดลอก');notice.replaceChildren(el('span','เลือกและคัดลอกข้อความด้านล่าง'),box);box.focus();box.select()}}
 $('copyTask').onclick=()=>{if(valid())share('ขอให้ช่วยตรวจงาน Art Toy THESIS\n\n'+describe(formData()),$('editorNotice'))};
-$('report').onclick=()=>share('อัปเดตงาน Art Toy THESIS · '+dateLabel(today)+'\n\n'+sorted().map(describe).join('\n\n'),$('notice'));
+$('report').onclick=()=>share('อัปเดตงาน Art Toy THESIS · '+dateLabel(today)+'\n\n'+chapters.map(([title],index)=>'บทที่ '+(index+1)+' '+title+' · '+chapterValues[index]).join('\n')+'\n\n'+sorted().map(describe).join('\n\n'),$('notice'));
 render();
+
+const chapters=[
+ ['บทนำ','ร่างแล้ว','ตรวจความสอดคล้องของวัตถุประสงค์ ขอบเขต และนิยาม'],
+ ['เอกสารและงานวิจัยที่เกี่ยวข้อง','ร่างแล้ว','ตรวจเอกสารอ้างอิงและกรอบแนวคิด'],
+ ['วิธีดำเนินการวิจัย','ร่างแล้ว','ยืนยันรายละเอียดที่ยังเว้นไว้ เช่น จำนวนประชากรและกลุ่มตัวอย่างระยะที่ 3'],
+ ['ผลการวิเคราะห์ข้อมูล','กำลังทำ','เติมผลสัมภาษณ์ ภาพร่าง ผลประเมิน และผลทดลองใช้เมื่อได้ข้อมูลจริง'],
+ ['สรุปผล อภิปรายผล และข้อเสนอแนะ','ยังไม่เริ่ม','เขียนจากผลจริงและระบุข้อจำกัดของการศึกษา']
+];
+const chapterStates=['ยังไม่เริ่ม','กำลังทำ','ร่างแล้ว','เสร็จแล้ว'];
+const chapterKey='art-toy-thesis-chapters-v1';
+let chapterValues=chapters.map(chapter=>chapter[1]);
+try{
+ const saved=JSON.parse(localStorage.getItem(chapterKey));
+ if(Array.isArray(saved)) chapterValues=chapterValues.map((status,index)=>chapterStates.includes(saved[index])?saved[index]:status);
+}catch{}
+function updateChapterSummary(){
+ const done=chapterValues.filter(status=>status==='เสร็จแล้ว').length;
+ $('chapter-summary').textContent='เสร็จ '+done+' จาก '+chapters.length+' บท · เหลือ '+(chapters.length-done)+' บท';
+ $('chapter-progress').value=done;
+}
+for(const [index,[title,,pending]] of chapters.entries()){
+ const row=el('div',undefined,'thesis-row');
+ const name='บทที่ '+(index+1)+' '+title;
+ const copy=el('div');
+ copy.append(el('strong',name),el('p',pending,'muted'));
+ const status=el('select');
+ status.setAttribute('aria-label','สถานะ '+name);
+ for(const choice of chapterStates) status.add(new Option(choice,choice));
+ status.value=chapterValues[index];
+ status.onchange=()=>{
+  chapterValues[index]=status.value;
+  updateChapterSummary();
+  try{
+   localStorage.setItem(chapterKey,JSON.stringify(chapterValues));
+   $('chapter-notice').textContent='บันทึกสถานะในเบราว์เซอร์นี้แล้ว';
+  }catch{
+   $('chapter-notice').textContent='เบราว์เซอร์บันทึกสถานะไม่ได้ การเปลี่ยนแปลงอยู่ในหน้านี้ชั่วคราว';
+  }
+ };
+ row.append(copy,status);
+ $('chapter-list').append(row);
+}
+updateChapterSummary();
 </script></html>
