@@ -21,12 +21,12 @@
 </style>
 <header><div><strong>ART TOY / THESIS STUDIO</strong><button id="report" class="primary">คัดลอกสรุปส่งให้ ChatGPT</button></div></header>
 <main><section class="hero"><h1>ติดตามงานออกแบบ</h1><p class="muted">ชุดอาร์ตทอยเพื่อการผ่อนคลายของวัยทำงานตอนต้น</p><b id="next"></b></section>
-<section class="panel thesis" aria-labelledby="thesis-title"><h2 id="thesis-title">ความคืบหน้ารูปเล่มวิจัย</h2><div class="thesis-summary"><strong id="chapter-summary" aria-live="polite"></strong><span class="badge">เป้าหมายตามแผนในรูปเล่ม · บทที่ 5</span></div><progress id="chapter-progress" max="5" aria-label="จำนวนบทที่เสร็จแล้ว"></progress><div class="pdfbar"><button class="primary" id="readPdf">อ่านรูปเล่ม PDF</button><button id="pickPdf">เลือกไฟล์ PDF</button><input hidden id="pdfInput" type="file" accept=".pdf,application/pdf"></div>
-<div id="pdfHint" class="muted" role="status">เลือก PDF จากเครื่องเพื่ออ่านในเว็บ ไฟล์จะเก็บในเบราว์เซอร์นี้</div>
+<section class="panel thesis" aria-labelledby="thesis-title"><h2 id="thesis-title">ความคืบหน้ารูปเล่มวิจัย</h2><div class="thesis-summary"><strong id="chapter-summary" aria-live="polite"></strong><span class="badge">เป้าหมายตามแผนในรูปเล่ม · บทที่ 5</span></div><progress id="chapter-progress" max="5" aria-label="จำนวนบทที่เสร็จแล้ว"></progress><div class="pdfbar"><button class="primary" id="readPdf">อ่าน PDF บท 1–4</button><button id="pickPdf">เลือกไฟล์ PDF</button><input hidden id="pdfInput" type="file" accept=".pdf,application/pdf"></div>
+<div id="pdfHint" class="muted" role="status">เปิดอ่านแต่ละบทได้ทันที หรือเลือกไฟล์ส่วนตัวจากเครื่อง</div>
 <dialog id="reader" aria-labelledby="readerName"><div class="bar"><strong id="readerName"></strong><button id="closeReader">ปิด</button></div>
 <nav id="pdfNav" aria-label="เลือกบทใน PDF"></nav>
 <div id="pdfView"></div><div class="pdfbar"><a id="fullPdf" target="_blank" rel="noopener">เปิด PDF ในแท็บใหม่</a><button id="replacePdf">เปลี่ยนไฟล์</button></div>
-<small>เลขหน้าอิงรูปเล่มบท 1–4 ฉบับแก้ไข 4 · บท 5 ยังไม่มีในฉบับนี้</small></dialog>
+<small>บท 1–4 จากรูปเล่มฉบับแก้ไข 4 · บท 5 ยังไม่มีในฉบับนี้</small></dialog>
 <div id="chapter-list" class="thesis-list"></div><p id="chapter-notice" class="muted" role="status">สถานะตั้งต้นอ้างอิงจากรูปเล่มบทที่ 1–4 ฉบับที่ส่งมา</p></section><section class="metrics" id="metrics" aria-label="สรุปความคืบหน้า"></section><progress id="progress" aria-label="สัดส่วนงานที่เสร็จหรือส่งแล้ว" max="100"></progress>
 <div class="layout"><section class="panel"><div class="bar"><h2>รายการงาน</h2><button id="add" class="primary">+ เพิ่มงาน</button><select id="filter" aria-label="กรองสถานะ"><option value="">ทุกสถานะ</option></select></div><div id="list"></div></section>
 <section class="panel"><div class="bar"><h2>ปฏิทินกำหนดส่ง</h2><div><button id="prev" aria-label="เดือนก่อน">‹</button> <button id="now">วันนี้</button> <button id="nextMonth" aria-label="เดือนถัดไป">›</button></div></div><p><strong id="month"></strong></p><div class="grid" id="calendar"></div><div class="day" id="day"></div></section></div>
@@ -339,21 +339,21 @@ function pdfStore(file){
 }
 function displayPdf(chapter){
  requestedChapter=chapter;
- if(!pdfFile){$('pdfInput').click();return}
+ if(!chapter && !pdfFile){$('pdfInput').click();return}
  const frame=el('iframe');
  frame.title='รูปเล่มวิจัย PDF';
  const previous=pdfUrl;
- pdfUrl=URL.createObjectURL(pdfFile);
- frame.src=pdfUrl+'#page='+chapterPages[chapter]+'&zoom=page-width';
+ pdfUrl=chapter?'':URL.createObjectURL(pdfFile);
+ frame.src=chapter?'chapter'+chapter+'.pdf#zoom=page-width':pdfUrl+'#page=1&zoom=page-width';
  $('fullPdf').href=frame.src;
- $('readerName').textContent=pdfFile.name;
+ $('readerName').textContent=chapter?'บทที่ '+chapter+' '+chapters[chapter-1][0]:pdfFile.name;
  $('pdfView').replaceChildren(frame);
  if(previous)URL.revokeObjectURL(previous);
  Array.from($('pdfNav').children).forEach((button,index)=>button.setAttribute('aria-pressed',String(index===chapter)));
  if(!$('reader').open)$('reader').showModal();
 }
 chapterPages.forEach((page,index)=>{
- const label=index?'บทที่ '+index:'หน้าแรก';
+ const label=index?'บทที่ '+index:'ไฟล์ส่วนตัว';
  const button=el('button',label);
  button.onclick=()=>displayPdf(index);
  $('pdfNav').append(button);
@@ -364,7 +364,7 @@ chapterPages.forEach((page,index)=>{
  }
 });
 $('closeReader').onclick=()=>$('reader').close();
-$('readPdf').onclick=()=>displayPdf(0);
+$('readPdf').onclick=()=>displayPdf(1);
 $('pickPdf').onclick=()=>{requestedChapter=0;$('pdfInput').click()};
 $('replacePdf').onclick=()=>$('pdfInput').click();
 $('pdfInput').onchange=async event=>{
@@ -376,7 +376,7 @@ $('pdfInput').onchange=async event=>{
  }
  picked=true;
  pdfFile=new File([file],file.name,{type:'application/pdf'});
- displayPdf(requestedChapter);
+ displayPdf(0);
  try{
   await pdfStore(pdfFile);
   $('pdfHint').textContent='บันทึกในเบราว์เซอร์นี้แล้ว · '+file.name;
@@ -386,5 +386,5 @@ $('pdfInput').onchange=async event=>{
 };
 pdfStore().then(file=>{
  if(file&&!picked){pdfFile=file;$('pdfHint').textContent='พร้อมอ่าน · '+file.name}
-}).catch(()=>{$('pdfHint').textContent='เลือก PDF จากเครื่องทุกครั้งที่เปิดเว็บ'});
+}).catch(()=>{$('pdfHint').textContent='อ่านบท 1–4 ได้ทันที ไฟล์ส่วนตัวต้องเลือกใหม่เมื่อเปิดเว็บ'});
 </script></html>
